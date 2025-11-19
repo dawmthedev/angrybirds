@@ -1,0 +1,422 @@
+╔══════════════════════════════════════════════════════════════════════════════╗
+║                    ANGRY BIRDS GAME ARCHITECTURE                              ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                              MAIN.PY (Game Class)                            │
+│                         ┌─────────────────────────┐                          │
+│                         │   Game Loop Controller   │                          │
+│                         │  - handle_events()       │                          │
+│                         │  - update(dt)            │                          │
+│                         │  - draw()                │                          │
+│                         └───────────┬─────────────┘                          │
+│                                     │                                         │
+│         ┌───────────────────────────┼───────────────────────────┐            │
+│         │                           │                           │            │
+│         ▼                           ▼                           ▼            │
+│  ┌─────────────┐            ┌─────────────┐           ┌─────────────┐       │
+│  │   Physics   │            │    Level    │           │     UI      │       │
+│  │   Engine    │            │   Manager   │           │   Manager   │       │
+│  └─────────────┘            └─────────────┘           └─────────────┘       │
+│         │                           │                           │            │
+│         │                           │                           │            │
+│         └───────────────────────────┼───────────────────────────┘            │
+│                                     │                                         │
+│                                     ▼                                         │
+│                         ┌─────────────────────────┐                          │
+│                         │    Game Objects         │                          │
+│                         │  - Bird                 │                          │
+│                         │  - Pig                  │                          │
+│                         │  - Block                │                          │
+│                         │  - Slingshot            │                          │
+│                         └─────────────────────────┘                          │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+
+╔══════════════════════════════════════════════════════════════════════════════╗
+║                          GAME FLOW DIAGRAM                                    ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+    START
+      │
+      ▼
+┌───────────┐
+│   MENU    │◄────────────────┐
+│  Screen   │                 │
+└─────┬─────┘                 │
+      │ Press START           │
+      ▼                       │
+┌───────────┐                 │
+│  PLAYING  │                 │
+│  Level 1  │                 │
+└─────┬─────┘                 │
+      │                       │
+      ├─────► ESC ──► PAUSED ─┤
+      │                       │
+      ├─────► All Pigs Dead ──┤
+      │           │            │
+      │           ▼            │
+      │      ┌─────────┐       │
+      │      │ VICTORY │       │
+      │      └────┬────┘       │
+      │           │            │
+      │           ├─► Next Level
+      │           │            │
+      │           └────────────┤
+      │                        │
+      └─────► No Birds Left ───┤
+                  │             │
+                  ▼             │
+            ┌──────────┐        │
+            │GAME OVER │        │
+            └────┬─────┘        │
+                 │              │
+                 └──────────────┘
+
+
+╔══════════════════════════════════════════════════════════════════════════════╗
+║                        CLASS RELATIONSHIP DIAGRAM                             ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                                  Game                                        │
+│  ┌────────────────────────────────────────────────────────────────────┐     │
+│  │ Properties:                                                         │     │
+│  │  - screen: pygame.Surface                                           │     │
+│  │  - clock: pygame.Clock                                              │     │
+│  │  - game_state: str (MENU/PLAYING/PAUSED/VICTORY/GAME_OVER)         │     │
+│  │  - birds: List[Bird]                                                │     │
+│  │  - pigs: List[Pig]                                                  │     │
+│  │  - blocks: List[Block]                                              │     │
+│  │  - slingshot: Slingshot                                             │     │
+│  │  - physics_engine: PhysicsEngine                                    │     │
+│  │  - level_manager: LevelManager                                      │     │
+│  │  - ui_manager: UIManager                                            │     │
+│  └────────────────────────────────────────────────────────────────────┘     │
+└─────────────────────────────────────────────────────────────────────────────┘
+                                     │
+                     ┌───────────────┼───────────────┐
+                     │               │               │
+                     ▼               ▼               ▼
+          ┌──────────────┐  ┌──────────────┐  ┌──────────────┐
+          │PhysicsEngine │  │ LevelManager │  │  UIManager   │
+          ├──────────────┤  ├──────────────┤  ├──────────────┤
+          │ gravity      │  │ current_level│  │ fonts        │
+          │ air_resist   │  │ max_level    │  │ buttons      │
+          │ friction     │  │ levels: dict │  │ colors       │
+          ├──────────────┤  ├──────────────┤  ├──────────────┤
+          │ update_bird()│  │ get_level()  │  │ draw_menu()  │
+          │ update_pig() │  │ next_level() │  │ draw_hud()   │
+          │ check_coll() │  │ create_lvl() │  │ draw_pause() │
+          └──────────────┘  └──────────────┘  └──────────────┘
+
+
+╔══════════════════════════════════════════════════════════════════════════════╗
+║                        GAME OBJECTS HIERARCHY                                 ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+                          ┌─────────────────┐
+                          │  GameObject     │ (Implicit Base)
+                          │  - position     │
+                          │  - velocity     │
+                          │  - draw()       │
+                          │  - get_bounds() │
+                          └────────┬────────┘
+                                   │
+                 ┌─────────────────┼─────────────────┬──────────────┐
+                 │                 │                 │              │
+                 ▼                 ▼                 ▼              ▼
+          ┌───────────┐     ┌───────────┐    ┌───────────┐  ┌───────────┐
+          │   Bird    │     │    Pig    │    │   Block   │  │ Slingshot │
+          ├───────────┤     ├───────────┤    ├───────────┤  ├───────────┤
+          │ size: 20  │     │ radius    │    │ width     │  │ x, y      │
+          │ color: red│     │ health    │    │ height    │  │ dragging  │
+          │ launched  │     │ mass      │    │ material  │  │ bands     │
+          │ rotation  │     │ on_ground │    │ health    │  ├───────────┤
+          ├───────────┤     ├───────────┤    ├───────────┤  │ draw()    │
+          │ draw()    │     │ draw()    │    │ draw()    │  │ is_click()│
+          │ impact()  │     │ damage()  │    │ damage()  │  │ draw_band│
+          │ stopped() │     │ bounds()  │    │ bounds()  │  └───────────┘
+          └───────────┘     └───────────┘    └───────────┘
+
+
+╔══════════════════════════════════════════════════════════════════════════════╗
+║                          DATA FLOW DIAGRAM                                    ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+USER INPUT                    GAME LOGIC                    RENDERING
+    │                             │                             │
+    │ Mouse Click                 │                             │
+    ├──────────────────────────►  │                             │
+    │                             │                             │
+    │                        Check if near                      │
+    │                        slingshot                          │
+    │                             │                             │
+    │ Mouse Drag                  │                             │
+    ├──────────────────────────►  │                             │
+    │                             │                             │
+    │                        Update bird                        │
+    │                        position                           │
+    │                             │                             │
+    │                             ├──────────────────────────►  │
+    │                             │                        Draw bird
+    │                             │                        at drag pos
+    │                             │                             │
+    │ Mouse Release               │                             │
+    ├──────────────────────────►  │                             │
+    │                             │                             │
+    │                        Calculate                          │
+    │                        velocity                           │
+    │                             │                             │
+    │                        Launch bird                        │
+    │                             │                             │
+    │                             ▼                             │
+    │                        ┌─────────┐                        │
+    │                        │ Physics │                        │
+    │                        │ Update  │                        │
+    │                        └────┬────┘                        │
+    │                             │                             │
+    │                        Apply gravity                      │
+    │                        Update position                    │
+    │                        Check collisions                   │
+    │                             │                             │
+    │                             ├──────────────────────────►  │
+    │                             │                        Draw bird
+    │                             │                        at new pos
+    │                             │                             │
+    │                        Collision?                         │
+    │                             │                             │
+    │                        Apply damage                       │
+    │                        Remove objects                     │
+    │                             │                             │
+    │                             ├──────────────────────────►  │
+    │                             │                        Update
+    │                             │                        visuals
+    │                             │                             │
+    │                        Check win/lose                     │
+    │                             │                             │
+    │                             ├──────────────────────────►  │
+    │                             │                        Show
+    │                             │                        result
+    │                             │                        screen
+
+
+╔══════════════════════════════════════════════════════════════════════════════╗
+║                        PHYSICS UPDATE CYCLE                                   ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+    Frame Start (dt = 16.67ms for 60 FPS)
+           │
+           ▼
+    ┌─────────────┐
+    │ Update Bird │
+    │             │
+    │ 1. velocity.y += gravity * dt
+    │ 2. velocity *= air_resistance
+    │ 3. position += velocity
+    │ 4. Check ground collision
+    │ 5. Apply bounce if hit
+    └──────┬──────┘
+           │
+           ▼
+    ┌─────────────────┐
+    │ Check Collisions│
+    │                 │
+    │ For each pig:
+    │   if bird hits pig:
+    │     - Calculate impact force
+    │     - Apply damage
+    │     - Reduce bird velocity
+    │     - Remove if health <= 0
+    │
+    │ For each block:
+    │   if bird hits block:
+    │     - Calculate impact force
+    │     - Apply damage
+    │     - Reduce bird velocity
+    │     - Remove if health <= 0
+    └──────┬──────────┘
+           │
+           ▼
+    ┌─────────────┐
+    │Update Blocks│
+    │             │
+    │ 1. velocity.y += gravity * dt
+    │ 2. position += velocity
+    │ 3. Check ground collision
+    │ 4. Apply friction if on ground
+    └──────┬──────┘
+           │
+           ▼
+    ┌─────────────┐
+    │ Update Pigs │
+    │             │
+    │ 1. velocity.y += gravity * dt
+    │ 2. position += velocity
+    │ 3. Check ground collision
+    │ 4. Apply friction if on ground
+    └──────┬──────┘
+           │
+           ▼
+    ┌──────────────────┐
+    │ Block-Pig Collis │
+    │                  │
+    │ For each pig:
+    │   For each block:
+    │     if collision:
+    │       if block falling fast:
+    │         - Damage pig
+    │         - Remove if dead
+    └──────┬───────────┘
+           │
+           ▼
+    ┌─────────────────┐
+    │ Check Win/Lose  │
+    │                 │
+    │ if no pigs left:
+    │   → VICTORY
+    │
+    │ if no birds and bird stopped:
+    │   → GAME_OVER
+    └─────────────────┘
+           │
+           ▼
+    Frame End → Draw Everything
+
+
+╔══════════════════════════════════════════════════════════════════════════════╗
+║                          FILE DEPENDENCIES                                    ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+main.py
+  │
+  ├─► imports game_objects.py
+  │     │
+  │     └─► defines: Bird, Pig, Block, Slingshot
+  │
+  ├─► imports physics_engine.py
+  │     │
+  │     └─► defines: PhysicsEngine
+  │
+  ├─► imports level_manager.py
+  │     │
+  │     └─► defines: LevelManager
+  │
+  └─► imports ui_manager.py
+        │
+        └─► defines: UIManager, Button
+
+
+╔══════════════════════════════════════════════════════════════════════════════╗
+║                      COLLISION DETECTION FLOW                                 ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+    Object A                    Object B
+    ┌────────┐                 ┌────────┐
+    │  Bird  │                 │  Pig   │
+    │ x, y   │                 │ x, y   │
+    │ w, h   │                 │ w, h   │
+    └───┬────┘                 └───┬────┘
+        │                          │
+        └──────────┬───────────────┘
+                   │
+                   ▼
+            Get Bounding Boxes
+                   │
+        ┌──────────┴──────────┐
+        │                     │
+        ▼                     ▼
+    bounds_a              bounds_b
+    {x, y, w, h}          {x, y, w, h}
+        │                     │
+        └──────────┬──────────┘
+                   │
+                   ▼
+            Check Overlap
+                   │
+        ┌──────────┴──────────┐
+        │                     │
+        ▼                     ▼
+    X-axis overlap?      Y-axis overlap?
+    (a.x < b.x+b.w)      (a.y < b.y+b.h)
+    AND                  AND
+    (a.x+a.w > b.x)      (a.y+a.h > b.y)
+        │                     │
+        └──────────┬──────────┘
+                   │
+                   ▼
+            Both overlap?
+                   │
+        ┌──────────┴──────────┐
+        │                     │
+        ▼                     ▼
+       YES                   NO
+        │                     │
+        ▼                     └─► Return False
+    COLLISION!
+        │
+        ▼
+    Calculate Impact
+        │
+        ▼
+    Apply Damage
+        │
+        ▼
+    Update Velocities
+
+
+╔══════════════════════════════════════════════════════════════════════════════╗
+║                          LEARNING PATH                                        ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+    START HERE
+        │
+        ▼
+    ┌─────────────────┐
+    │  1. Run Game    │  ← Play it first!
+    └────────┬────────┘
+             │
+             ▼
+    ┌─────────────────┐
+    │  2. Read README │  ← Understand features
+    └────────┬────────┘
+             │
+             ▼
+    ┌─────────────────┐
+    │  3. Open main.py│  ← Follow game loop
+    └────────┬────────┘
+             │
+             ▼
+    ┌──────────────────────┐
+    │  4. Read game_objects│  ← Study Bird, Pig, Block
+    └────────┬─────────────┘
+             │
+             ▼
+    ┌──────────────────────┐
+    │  5. Read physics_eng │  ← Understand motion
+    └────────┬─────────────┘
+             │
+             ▼
+    ┌──────────────────────┐
+    │  6. Read level_mgr   │  ← See level design
+    └────────┬─────────────┘
+             │
+             ▼
+    ┌──────────────────────┐
+    │  7. Read ui_manager  │  ← Study UI patterns
+    └────────┬─────────────┘
+             │
+             ▼
+    ┌──────────────────────┐
+    │  8. Modify values    │  ← Experiment!
+    └────────┬─────────────┘
+             │
+             ▼
+    ┌──────────────────────┐
+    │  9. Add features     │  ← Create!
+    └──────────────────────┘
+
+
+═══════════════════════════════════════════════════════════════════════════════
+                              READY TO CODE!
+═══════════════════════════════════════════════════════════════════════════════
