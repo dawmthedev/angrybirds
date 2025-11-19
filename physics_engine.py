@@ -16,7 +16,7 @@ class PhysicsEngine:
     
     def __init__(self):
         """Initialize physics constants"""
-        self.gravity = 25.0  # Pixels per second squared
+        self.gravity = 20.0  # Reduced from 25.0 for better trajectory
         self.air_resistance = 0.99  # Velocity multiplier per frame
         self.ground_friction = 0.8  # Friction when sliding on ground
         self.bounce_damping = 0.4  # Energy loss on bounce

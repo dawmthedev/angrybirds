@@ -55,6 +55,10 @@ class Game:
         # Ground level
         self.ground_y = SCREEN_HEIGHT - 100
         
+        # Level start timer to prevent immediate win/lose checks
+        self.level_start_time = 0
+        self.level_start_delay = 1.0  # 1 second delay before checking win/lose
+        
     def new_game(self, level_num=1):
         """Start a new game at specified level"""
         self.game_state = "PLAYING"
@@ -82,6 +86,9 @@ class Game:
         # Create pigs from level data
         for pig_data in level_data['pigs']:
             pig = Pig(pig_data['x'], pig_data['y'], pig_data.get('size', 'medium'))
+            # Initialize pig velocity to zero to prevent immediate falling
+            pig.velocity = [0.0, 0.0]
+            pig.on_ground = False  # Don't consider them on ground initially
             self.pigs.append(pig)
         
         # Create blocks from level data
@@ -93,12 +100,20 @@ class Game:
                 block_data['height'],
                 block_data.get('material', 'wood')
             )
+            # Initialize block velocity to zero to prevent immediate falling
+            block.velocity = [0.0, 0.0]
+            block.on_ground = False  # Don't consider them on ground initially
             self.blocks.append(block)
         
         # Set first bird as active
         if self.birds:
             self.active_bird = self.birds[0]
             self.active_bird.position = [self.slingshot.x, self.slingshot.y]
+        
+        # Reset game state to ensure proper start
+        self.game_state = "PLAYING"
+        # Set level start time to prevent immediate win/lose checks
+        self.level_start_time = pygame.time.get_ticks() / 1000.0
             
     def handle_events(self):
         """Handle all input events"""
@@ -165,9 +180,10 @@ class Game:
             dx = self.slingshot.x - self.active_bird.position[0]
             dy = self.slingshot.y - self.active_bird.position[1]
             
-            # Apply velocity (scaled for game feel)
-            self.active_bird.velocity[0] = dx * 0.3
-            self.active_bird.velocity[1] = dy * 0.3
+            # Apply velocity (increased power for better trajectory)
+            power_multiplier = 0.5  # Increased from 0.3 for more power
+            self.active_bird.velocity[0] = dx * power_multiplier
+            self.active_bird.velocity[1] = dy * power_multiplier
             
             self.active_bird.launched = True
             self.bird_launched = True
@@ -237,9 +253,33 @@ class Game:
         for block in self.blocks:
             self.physics_engine.update_block(block, dt, self.ground_y)
             
+        # Check block-to-block collisions to prevent falling through
+        for i, block1 in enumerate(self.blocks):
+            for block2 in self.blocks[i+1:]:
+                if self.physics_engine.check_collision(block1, block2):
+                    # Simple collision resolution - stop both blocks
+                    if block1.velocity[1] > 0:  # Block1 is falling
+                        block1.velocity[1] = 0
+                        block1.on_ground = True
+                    if block2.velocity[1] > 0:  # Block2 is falling
+                        block2.velocity[1] = 0
+                        block2.on_ground = True
+            
         # Update pigs physics (falling)
         for pig in self.pigs:
             self.physics_engine.update_pig(pig, dt, self.ground_y)
+            
+        # Check pig-to-pig collisions to prevent falling through
+        for i, pig1 in enumerate(self.pigs):
+            for pig2 in self.pigs[i+1:]:
+                if self.physics_engine.check_collision(pig1, pig2):
+                    # Simple collision resolution - stop both pigs
+                    if pig1.velocity[1] > 0:  # Pig1 is falling
+                        pig1.velocity[1] = 0
+                        pig1.on_ground = True
+                    if pig2.velocity[1] > 0:  # Pig2 is falling
+                        pig2.velocity[1] = 0
+                        pig2.on_ground = True
             
         # Check block-pig collisions
         for pig in self.pigs[:]:
@@ -252,13 +292,18 @@ class Game:
                             self.pigs.remove(pig)
                             break
                             
-        # Check win/lose conditions
-        if not self.pigs:
-            # Level complete!
-            self.game_state = "VICTORY"
-        elif not self.birds and self.active_bird is None:
-            # No more birds, level failed
-            self.game_state = "GAME_OVER"
+        # Check win/lose conditions (with delay to prevent immediate termination)
+        current_time = pygame.time.get_ticks() / 1000.0
+        time_since_start = current_time - self.level_start_time
+        
+        # Only check win/lose conditions after delay and after bird has been launched
+        if time_since_start > self.level_start_delay and self.bird_launched:
+            if not self.pigs:
+                # Level complete!
+                self.game_state = "VICTORY"
+            elif not self.birds and self.active_bird is None:
+                # No more birds, level failed
+                self.game_state = "GAME_OVER"
             
     def draw(self):
         """Render everything to screen"""
@@ -322,20 +367,21 @@ class Game:
         if not self.active_bird:
             return
             
-        # Calculate initial velocity
+        # Calculate initial velocity (match launch power)
         dx = self.slingshot.x - self.active_bird.position[0]
         dy = self.slingshot.y - self.active_bird.position[1]
-        vx = dx * 0.3
-        vy = dy * 0.3
+        power_multiplier = 0.5  # Match launch_bird power
+        vx = dx * power_multiplier
+        vy = dy * power_multiplier
         
         # Simulate trajectory
         points = []
         x, y = self.active_bird.position[0], self.active_bird.position[1]
         
-        for i in range(30):
+        for i in range(40):  # More points for longer trajectory
             points.append((int(x), int(y)))
             vx *= 0.99  # Air resistance
-            vy += 0.5   # Gravity
+            vy += 0.5   # Gravity (simplified, not using dt for prediction)
             x += vx
             y += vy
             
