@@ -117,6 +117,7 @@ class Pig:
         # Physics
         self.mass = self.radius / 2
         self.on_ground = False
+        self.static = True  # Pigs start as static until hit
         
     def draw(self, screen):
         """Draw pig as a green circle with features"""
@@ -156,6 +157,8 @@ class Pig:
         self.health -= damage
         if self.health < 0:
             self.health = 0
+        # Pig becomes dynamic when hit
+        self.static = False
             
     def get_bounds(self):
         """Return bounding box for collision detection"""
@@ -197,6 +200,7 @@ class Block:
         # Physics
         self.on_ground = False
         self.rotation = 0
+        self.static = True  # Blocks start as static until hit
         
     def draw(self, screen):
         """Draw block as a rectangle"""
@@ -235,6 +239,8 @@ class Block:
         self.health -= damage
         if self.health < 0:
             self.health = 0
+        # Block becomes dynamic when hit
+        self.static = False
             
     def get_bounds(self):
         """Return bounding box for collision detection"""

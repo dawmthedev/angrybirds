@@ -11,9 +11,9 @@ class LevelManager:
     """
     
     def __init__(self):
-        """Initialize level manager with level definitions"""
+        """Initialize levels data"""
         self.current_level = 1
-        self.max_level = 5
+        self.max_level = 10
         
         # Define all levels
         self.levels = {
@@ -21,7 +21,12 @@ class LevelManager:
             2: self.create_level_2(),
             3: self.create_level_3(),
             4: self.create_level_4(),
-            5: self.create_level_5()
+            5: self.create_level_5(),
+            6: self.create_level_6(),
+            7: self.create_level_7(),
+            8: self.create_level_8(),
+            9: self.create_level_9(),
+            10: self.create_level_10()
         }
         
     def get_level(self, level_num):
@@ -194,5 +199,229 @@ class LevelManager:
                 {'x': 890, 'y': 480, 'width': 60, 'height': 15, 'material': 'wood'},
                 {'x': 720, 'y': 360, 'width': 60, 'height': 15, 'material': 'ice'},
                 {'x': 840, 'y': 360, 'width': 60, 'height': 15, 'material': 'ice'}
+            ]
+        }
+        
+    def create_level_6(self):
+        """
+        Level 6 - Bridge structure
+        Introduces hanging platforms
+        """
+        return {
+            'bird_count': 4,
+            'pigs': [
+                {'x': 650, 'y': 500, 'size': 'medium'},
+                {'x': 750, 'y': 500, 'size': 'medium'},
+                {'x': 850, 'y': 500, 'size': 'medium'},
+                {'x': 950, 'y': 500, 'size': 'large'}
+            ],
+            'blocks': [
+                # Support pillars
+                {'x': 600, 'y': 520, 'width': 20, 'height': 100, 'material': 'stone'},
+                {'x': 700, 'y': 520, 'width': 20, 'height': 100, 'material': 'stone'},
+                {'x': 800, 'y': 520, 'width': 20, 'height': 100, 'material': 'stone'},
+                {'x': 900, 'y': 520, 'width': 20, 'height': 100, 'material': 'stone'},
+                {'x': 1000, 'y': 520, 'width': 20, 'height': 100, 'material': 'stone'},
+                
+                # Bridge deck
+                {'x': 600, 'y': 480, 'width': 420, 'height': 20, 'material': 'wood'},
+                
+                # Railings
+                {'x': 650, 'y': 440, 'width': 20, 'height': 40, 'material': 'wood'},
+                {'x': 750, 'y': 440, 'width': 20, 'height': 40, 'material': 'wood'},
+                {'x': 850, 'y': 440, 'width': 20, 'height': 40, 'material': 'wood'},
+                {'x': 950, 'y': 440, 'width': 20, 'height': 40, 'material': 'wood'},
+                
+                # Top platform
+                {'x': 700, 'y': 400, 'width': 200, 'height': 20, 'material': 'stone'},
+                {'x': 750, 'y': 360, 'width': 20, 'height': 40, 'material': 'wood'},
+                {'x': 850, 'y': 360, 'width': 20, 'height': 40, 'material': 'wood'}
+            ]
+        }
+        
+    def create_level_7(self):
+        """
+        Level 7 - Tower defense
+        Tall towers with ice blocks
+        """
+        return {
+            'bird_count': 5,
+            'pigs': [
+                {'x': 700, 'y': 500, 'size': 'small'},
+                {'x': 800, 'y': 500, 'size': 'medium'},
+                {'x': 900, 'y': 500, 'size': 'small'},
+                {'x': 800, 'y': 300, 'size': 'large'},
+                {'x': 800, 'y': 150, 'size': 'medium'}
+            ],
+            'blocks': [
+                # Tower 1
+                {'x': 650, 'y': 540, 'width': 80, 'height': 20, 'material': 'stone'},
+                {'x': 660, 'y': 480, 'width': 20, 'height': 60, 'material': 'wood'},
+                {'x': 700, 'y': 480, 'width': 20, 'height': 60, 'material': 'ice'},
+                {'x': 660, 'y': 420, 'width': 60, 'height': 20, 'material': 'wood'},
+                
+                # Tower 2 (center)
+                {'x': 750, 'y': 540, 'width': 100, 'height': 20, 'material': 'stone'},
+                {'x': 760, 'y': 480, 'width': 20, 'height': 60, 'material': 'stone'},
+                {'x': 820, 'y': 480, 'width': 20, 'height': 60, 'material': 'stone'},
+                {'x': 760, 'y': 420, 'width': 80, 'height': 20, 'material': 'wood'},
+                {'x': 770, 'y': 360, 'width': 20, 'height': 60, 'material': 'ice'},
+                {'x': 810, 'y': 360, 'width': 20, 'height': 60, 'material': 'ice'},
+                {'x': 770, 'y': 300, 'width': 60, 'height': 20, 'material': 'ice'},
+                {'x': 780, 'y': 240, 'width': 20, 'height': 60, 'material': 'wood'},
+                {'x': 820, 'y': 240, 'width': 20, 'height': 60, 'material': 'wood'},
+                {'x': 780, 'y': 180, 'width': 60, 'height': 20, 'material': 'wood'},
+                
+                # Tower 3
+                {'x': 870, 'y': 540, 'width': 80, 'height': 20, 'material': 'stone'},
+                {'x': 880, 'y': 480, 'width': 20, 'height': 60, 'material': 'ice'},
+                {'x': 920, 'y': 480, 'width': 20, 'height': 60, 'material': 'wood'},
+                {'x': 880, 'y': 420, 'width': 60, 'height': 20, 'material': 'wood'}
+            ]
+        }
+        
+    def create_level_8(self):
+        """
+        Level 8 - Castle walls
+        Defensive structure with multiple layers
+        """
+        return {
+            'bird_count': 6,
+            'pigs': [
+                {'x': 700, 'y': 500, 'size': 'medium'},
+                {'x': 800, 'y': 500, 'size': 'large'},
+                {'x': 900, 'y': 500, 'size': 'medium'},
+                {'x': 750, 'y': 400, 'size': 'small'},
+                {'x': 850, 'y': 400, 'size': 'small'},
+                {'x': 800, 'y': 280, 'size': 'medium'}
+            ],
+            'blocks': [
+                # Outer wall
+                {'x': 600, 'y': 540, 'width': 400, 'height': 20, 'material': 'stone'},
+                {'x': 600, 'y': 440, 'width': 20, 'height': 100, 'material': 'stone'},
+                {'x': 980, 'y': 440, 'width': 20, 'height': 100, 'material': 'stone'},
+                
+                # Inner wall
+                {'x': 650, 'y': 480, 'width': 300, 'height': 20, 'material': 'wood'},
+                {'x': 650, 'y': 380, 'width': 20, 'height': 100, 'material': 'wood'},
+                {'x': 930, 'y': 380, 'width': 20, 'height': 100, 'material': 'wood'},
+                
+                # Central structure
+                {'x': 700, 'y': 420, 'width': 200, 'height': 20, 'material': 'stone'},
+                {'x': 720, 'y': 320, 'width': 20, 'height': 100, 'material': 'ice'},
+                {'x': 860, 'y': 320, 'width': 20, 'height': 100, 'material': 'ice'},
+                {'x': 720, 'y': 280, 'width': 160, 'height': 20, 'material': 'wood'},
+                
+                # Top tower
+                {'x': 770, 'y': 240, 'width': 20, 'height': 40, 'material': 'wood'},
+                {'x': 810, 'y': 240, 'width': 20, 'height': 40, 'material': 'wood'},
+                {'x': 770, 'y': 200, 'width': 60, 'height': 20, 'material': 'ice'},
+                
+                # Defensive platforms
+                {'x': 680, 'y': 460, 'width': 40, 'height': 15, 'material': 'wood'},
+                {'x': 880, 'y': 460, 'width': 40, 'height': 15, 'material': 'wood'}
+            ]
+        }
+        
+    def create_level_9(self):
+        """
+        Level 9 - Ice palace
+        Fragile ice structure with strategic weak points
+        """
+        return {
+            'bird_count': 4,
+            'pigs': [
+                {'x': 750, 'y': 500, 'size': 'large'},
+                {'x': 850, 'y': 500, 'size': 'large'},
+                {'x': 800, 'y': 350, 'size': 'medium'},
+                {'x': 800, 'y': 200, 'size': 'small'}
+            ],
+            'blocks': [
+                # Ice foundation
+                {'x': 650, 'y': 540, 'width': 300, 'height': 20, 'material': 'ice'},
+                
+                # Ice pillars
+                {'x': 680, 'y': 480, 'width': 20, 'height': 60, 'material': 'ice'},
+                {'x': 760, 'y': 480, 'width': 20, 'height': 60, 'material': 'ice'},
+                {'x': 840, 'y': 480, 'width': 20, 'height': 60, 'material': 'ice'},
+                {'x': 920, 'y': 480, 'width': 20, 'height': 60, 'material': 'ice'},
+                
+                # Ice platform
+                {'x': 680, 'y': 420, 'width': 260, 'height': 20, 'material': 'ice'},
+                
+                # Second level
+                {'x': 720, 'y': 360, 'width': 20, 'height': 60, 'material': 'ice'},
+                {'x': 860, 'y': 360, 'width': 20, 'height': 60, 'material': 'ice'},
+                {'x': 720, 'y': 300, 'width': 160, 'height': 20, 'material': 'ice'},
+                
+                # Third level
+                {'x': 760, 'y': 240, 'width': 20, 'height': 60, 'material': 'wood'},
+                {'x': 820, 'y': 240, 'width': 20, 'height': 60, 'material': 'wood'},
+                {'x': 760, 'y': 180, 'width': 80, 'height': 20, 'material': 'wood'},
+                
+                # Decorative ice blocks
+                {'x': 700, 'y': 400, 'width': 15, 'height': 15, 'material': 'ice'},
+                {'x': 900, 'y': 400, 'width': 15, 'height': 15, 'material': 'ice'},
+                {'x': 800, 'y': 280, 'width': 15, 'height': 15, 'material': 'ice'}
+            ]
+        }
+        
+    def create_level_10(self):
+        """
+        Level 10 - Final fortress
+        Ultimate challenge with mixed materials
+        """
+        return {
+            'bird_count': 7,
+            'pigs': [
+                {'x': 700, 'y': 500, 'size': 'medium'},
+                {'x': 800, 'y': 500, 'size': 'large'},
+                {'x': 900, 'y': 500, 'size': 'medium'},
+                {'x': 750, 'y': 380, 'size': 'small'},
+                {'x': 850, 'y': 380, 'size': 'small'},
+                {'x': 800, 'y': 260, 'size': 'large'},
+                {'x': 800, 'y': 140, 'size': 'medium'}
+            ],
+            'blocks': [
+                # Massive foundation
+                {'x': 600, 'y': 560, 'width': 400, 'height': 20, 'material': 'stone'},
+                
+                # Outer walls
+                {'x': 600, 'y': 460, 'width': 20, 'height': 100, 'material': 'stone'},
+                {'x': 980, 'y': 460, 'width': 20, 'height': 100, 'material': 'stone'},
+                
+                # First floor
+                {'x': 650, 'y': 500, 'width': 300, 'height': 20, 'material': 'wood'},
+                {'x': 680, 'y': 440, 'width': 20, 'height': 60, 'material': 'ice'},
+                {'x': 760, 'y': 440, 'width': 20, 'height': 60, 'material': 'stone'},
+                {'x': 840, 'y': 440, 'width': 20, 'height': 60, 'material': 'stone'},
+                {'x': 920, 'y': 440, 'width': 20, 'height': 60, 'material': 'ice'},
+                
+                # Second floor
+                {'x': 650, 'y': 400, 'width': 300, 'height': 20, 'material': 'stone'},
+                {'x': 700, 'y': 340, 'width': 20, 'height': 60, 'material': 'wood'},
+                {'x': 900, 'y': 340, 'width': 20, 'height': 60, 'material': 'wood'},
+                {'x': 700, 'y': 280, 'width': 200, 'height': 20, 'material': 'wood'},
+                
+                # Third floor
+                {'x': 730, 'y': 220, 'width': 20, 'height': 60, 'material': 'ice'},
+                {'x': 870, 'y': 220, 'width': 20, 'height': 60, 'material': 'ice'},
+                {'x': 730, 'y': 160, 'width': 140, 'height': 20, 'material': 'ice'},
+                
+                # Top tower
+                {'x': 770, 'y': 120, 'width': 20, 'height': 40, 'material': 'wood'},
+                {'x': 830, 'y': 120, 'width': 20, 'height': 40, 'material': 'wood'},
+                {'x': 770, 'y': 80, 'width': 80, 'height': 20, 'material': 'stone'},
+                
+                # Strategic weak points
+                {'x': 750, 'y': 460, 'width': 15, 'height': 15, 'material': 'ice'},
+                {'x': 850, 'y': 460, 'width': 15, 'height': 15, 'material': 'ice'},
+                {'x': 800, 'y': 340, 'width': 15, 'height': 15, 'material': 'ice'},
+                
+                # Reinforcements
+                {'x': 650, 'y': 460, 'width': 60, 'height': 15, 'material': 'stone'},
+                {'x': 890, 'y': 460, 'width': 60, 'height': 15, 'material': 'stone'},
+                {'x': 700, 'y': 300, 'width': 60, 'height': 15, 'material': 'wood'},
+                {'x': 840, 'y': 300, 'width': 60, 'height': 15, 'material': 'wood'}
             ]
         }

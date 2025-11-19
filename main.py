@@ -89,6 +89,24 @@ class Game:
             # Initialize pig velocity to zero to prevent immediate falling
             pig.velocity = [0.0, 0.0]
             pig.on_ground = False  # Don't consider them on ground initially
+            
+            # Adjust pig position to account for radius (ensure pig sits on top of blocks)
+            # Check if pig should be positioned on top of a block
+            for block_data in level_data['blocks']:
+                block_x = block_data['x']
+                block_y = block_data['y']
+                block_width = block_data['width']
+                block_height = block_data['height']
+                
+                # Check if pig is horizontally aligned with this block
+                if (pig.position[0] >= block_x - pig.radius and 
+                    pig.position[0] <= block_x + block_width + pig.radius):
+                    # Check if pig should be sitting on top of this block
+                    if abs(pig.position[1] - (block_y - pig.radius)) < 50:
+                        # Position pig on top of block
+                        pig.position[1] = block_y - pig.radius
+                        break
+            
             self.pigs.append(pig)
         
         # Create blocks from level data
@@ -172,6 +190,10 @@ class Game:
                     self.game_state = "PLAYING"
                 elif button_action == "QUIT":
                     self.running = False
+                elif button_action and button_action.startswith("LEVEL_"):
+                    # Extract level number from action string
+                    level_num = int(button_action.split("_")[1])
+                    self.new_game(level_num)
                     
     def launch_bird(self):
         """Launch the active bird from slingshot"""
@@ -251,23 +273,55 @@ class Game:
                     
         # Update blocks physics (falling)
         for block in self.blocks:
-            self.physics_engine.update_block(block, dt, self.ground_y)
+            self.physics_engine.update_block(block, dt, self.ground_y, self.blocks)
             
         # Check block-to-block collisions to prevent falling through
         for i, block1 in enumerate(self.blocks):
             for block2 in self.blocks[i+1:]:
                 if self.physics_engine.check_collision(block1, block2):
-                    # Simple collision resolution - stop both blocks
-                    if block1.velocity[1] > 0:  # Block1 is falling
-                        block1.velocity[1] = 0
-                        block1.on_ground = True
-                    if block2.velocity[1] > 0:  # Block2 is falling
-                        block2.velocity[1] = 0
-                        block2.on_ground = True
+                    # Make blocks dynamic if they're hit by a moving block
+                    if not block1.static and block2.static:
+                        block2.static = False
+                    elif not block2.static and block1.static:
+                        block1.static = False
+                    
+                    # Calculate overlap and separation
+                    bounds1 = block1.get_bounds()
+                    bounds2 = block2.get_bounds()
+                    
+                    # Calculate overlap in each direction
+                    overlap_x = min(bounds1['x'] + bounds1['width'], bounds2['x'] + bounds2['width']) - max(bounds1['x'], bounds2['x'])
+                    overlap_y = min(bounds1['y'] + bounds1['height'], bounds2['y'] + bounds2['height']) - max(bounds1['y'], bounds2['y'])
+                    
+                    # Separate blocks in the direction of least overlap
+                    if overlap_x < overlap_y:
+                        # Separate horizontally
+                        if block1.position[0] < block2.position[0]:
+                            block1.position[0] -= overlap_x / 2
+                            block2.position[0] += overlap_x / 2
+                        else:
+                            block1.position[0] += overlap_x / 2
+                            block2.position[0] -= overlap_x / 2
+                    else:
+                        # Separate vertically (stacking)
+                        if block1.position[1] < block2.position[1]:
+                            # Block1 is on top, Block2 is below
+                            block1.position[1] -= overlap_y / 2
+                            block2.position[1] += overlap_y / 2
+                            block1.velocity[1] = 0
+                            block1.on_ground = True
+                            block2.velocity[1] = min(block2.velocity[1], 0)  # Stop downward movement
+                        else:
+                            # Block2 is on top, Block1 is below
+                            block1.position[1] += overlap_y / 2
+                            block2.position[1] -= overlap_y / 2
+                            block2.velocity[1] = 0
+                            block2.on_ground = True
+                            block1.velocity[1] = min(block1.velocity[1], 0)  # Stop downward movement
             
         # Update pigs physics (falling)
         for pig in self.pigs:
-            self.physics_engine.update_pig(pig, dt, self.ground_y)
+            self.physics_engine.update_pig(pig, dt, self.ground_y, self.blocks)
             
         # Check pig-to-pig collisions to prevent falling through
         for i, pig1 in enumerate(self.pigs):

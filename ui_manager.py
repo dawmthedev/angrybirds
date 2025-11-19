@@ -77,9 +77,22 @@ class UIManager:
             "START", self.button_color, self.button_text_color
         )
         self.menu_quit_button = Button(
-            center_x - 100, 400, 200, 60,
+            center_x - 100, 500, 200, 60,
             "QUIT", (200, 100, 100), self.button_text_color
         )
+        
+        # Level selection buttons for main menu
+        self.level_buttons = []
+        level_start_y = 350
+        for i in range(10):
+            row = i // 5
+            col = i % 5
+            x = center_x - 250 + col * 100
+            y = level_start_y + row * 70
+            self.level_buttons.append(
+                Button(x, y, 80, 50, f"Level {i+1}", 
+                      (100, 150, 200), self.button_text_color)
+            )
         
         # Pause menu buttons
         self.pause_resume_button = Button(
@@ -157,6 +170,15 @@ class UIManager:
         mouse_pos = pygame.mouse.get_pos()
         self.menu_start_button.check_hover(mouse_pos)
         self.menu_quit_button.check_hover(mouse_pos)
+        
+        # Draw level selection buttons
+        level_select_text = self.medium_font.render("Select Level:", True, (50, 50, 50))
+        level_select_rect = level_select_text.get_rect(center=(self.screen_width // 2, 320))
+        screen.blit(level_select_text, level_select_rect)
+        
+        for button in self.level_buttons:
+            button.check_hover(mouse_pos)
+            button.draw(screen, self.small_font)
         
         self.menu_start_button.draw(screen, self.medium_font)
         self.menu_quit_button.draw(screen, self.medium_font)
@@ -297,6 +319,11 @@ class UIManager:
                 return "START"
             elif self.menu_quit_button.is_clicked(mouse_pos):
                 return "QUIT"
+            else:
+                # Check level button clicks
+                for i, button in enumerate(self.level_buttons):
+                    if button.is_clicked(mouse_pos):
+                        return f"LEVEL_{i+1}"
                 
         elif game_state == "PLAYING" and paused:
             if self.pause_resume_button.is_clicked(mouse_pos):

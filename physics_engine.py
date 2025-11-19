@@ -57,7 +57,7 @@ class PhysicsEngine:
             if abs(bird.velocity[1]) < 2:
                 bird.velocity[1] = 0
                 
-    def update_block(self, block, dt, ground_y):
+    def update_block(self, block, dt, ground_y, all_blocks):
         """
         Update block physics (falling and settling)
         
@@ -65,7 +65,35 @@ class PhysicsEngine:
             block: Block object to update
             dt: Delta time in seconds
             ground_y: Y coordinate of ground level
+            all_blocks: List of all blocks for support checking
         """
+        # Skip physics for static blocks that have support
+        if block.static:
+            # Check if block has support below
+            has_support = False
+            
+            # Check ground support
+            if block.position[1] + block.height >= ground_y - 5:
+                has_support = True
+            else:
+                # Check support from other blocks
+                for other_block in all_blocks:
+                    if other_block != block and other_block.health > 0:
+                        # Check if other block is directly below and touching
+                        if (other_block.position[1] > block.position[1] and
+                            abs(other_block.position[1] - (block.position[1] + block.height)) < 5 and
+                            # Check horizontal overlap
+                            not (block.position[0] + block.width <= other_block.position[0] or
+                                 block.position[0] >= other_block.position[0] + other_block.width)):
+                            has_support = True
+                            break
+            
+            # If no support, make block dynamic
+            if not has_support:
+                block.static = False
+            return
+            
+        # Physics for dynamic blocks
         # Check if block is on ground
         if block.position[1] + block.height >= ground_y:
             block.position[1] = ground_y - block.height
@@ -88,7 +116,7 @@ class PhysicsEngine:
         if block.on_ground and abs(block.velocity[0]) < 0.5:
             block.velocity[0] = 0
             
-    def update_pig(self, pig, dt, ground_y):
+    def update_pig(self, pig, dt, ground_y, all_blocks=None):
         """
         Update pig physics (falling and settling)
         
@@ -96,7 +124,14 @@ class PhysicsEngine:
             pig: Pig object to update
             dt: Delta time in seconds
             ground_y: Y coordinate of ground level
+            all_blocks: List of all blocks for support checking
         """
+        # Skip physics for static pigs
+        if pig.static:
+            # Static pigs don't move unless hit
+            # They only become dynamic when take_damage() is called
+            return
+        
         # Check if pig is on ground
         if pig.position[1] + pig.radius >= ground_y:
             pig.position[1] = ground_y - pig.radius
