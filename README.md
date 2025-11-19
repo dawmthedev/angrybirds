@@ -13,19 +13,44 @@ A fully functional Angry Birds clone built with Pygame, featuring physics-based 
 
 ## How to Run
 
+### Quick Start (Recommended)
 ```bash
+./run_game.sh
+```
+This script automatically sets up and activates the virtual environment.
+
+### Manual Setup
+```bash
+# Setup environment
+./setup.sh
+
+# Activate environment
+source venv/bin/activate
+
+# Run game
 python main.py
 ```
 
 ## Requirements
 
 - Python 3.x
-- Pygame
+- Pygame 2.6.1
 
-Install Pygame:
+The setup script automatically creates a virtual environment and installs all dependencies. You can also install manually:
 ```bash
-pip install pygame
+pip install -r requirements.txt
 ```
+
+## Virtual Environment
+
+The project includes a Python virtual environment for dependency management:
+
+- `venv/` - Virtual environment directory
+- `requirements.txt` - Basic dependencies
+- `requirements-dev.txt` - Exact versions installed
+- `setup.sh` - Easy setup script
+- `activate.sh` - Quick environment activation
+- `run_game.sh` - Run script with environment management
 
 ## Controls
 
