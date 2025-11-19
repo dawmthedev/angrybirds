@@ -294,15 +294,20 @@ class Game:
                             
         # Check win/lose conditions (with delay to prevent immediate termination)
         current_time = pygame.time.get_ticks() / 1000.0
-        time_since_start = current_time - self.level_start_time
+        time_since_start = current_time - self.level_start_delay
         
         # Only check win/lose conditions after delay and after bird has been launched
-        if time_since_start > self.level_start_delay and self.bird_launched:
+        if time_since_start > 0 and self.bird_launched:
             if not self.pigs:
                 # Level complete!
                 self.game_state = "VICTORY"
-            elif not self.birds and self.active_bird is None:
-                # No more birds, level failed
+            elif (not self.birds and self.active_bird is None) or \
+                 (not self.birds and self.active_bird and self.active_bird.is_stopped()) or \
+                 (not self.birds and self.active_bird and 
+                  (self.active_bird.position[0] > SCREEN_WIDTH or 
+                   self.active_bird.position[0] < -50 or
+                   self.active_bird.position[1] > SCREEN_HEIGHT)):
+                # No more birds, or last bird has stopped moving or is out of bounds
                 self.game_state = "GAME_OVER"
             
     def draw(self):
@@ -349,6 +354,13 @@ class Game:
             # Draw HUD
             self.ui_manager.draw_hud(self.screen, len(self.birds), len(self.pigs), 
                                     self.level_manager.current_level)
+            
+            # Debug info (remove for production)
+            debug_text = f"Birds: {len(self.birds)}, Active: {self.active_bird is not None}, Launched: {self.bird_launched}"
+            if self.active_bird:
+                debug_text += f", Stopped: {self.active_bird.is_stopped()}"
+            debug_surface = pygame.font.Font(None, 20).render(debug_text, True, (255, 255, 255))
+            self.screen.blit(debug_surface, (10, 100))
             
             # Draw pause menu if paused
             if self.paused:
